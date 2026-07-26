@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicLend - AI & XRP Ledger Powered BNPL</title>
+  <style>
+    :root {
+      --bg-dark: #0b1021;
+      --card-bg: #151d38;
+      --card-border: #232f54;
+      --accent-cyan: #00d2ff;
+      --accent-blue: #2563eb;
+      --accent-green: #10b981;
+      --accent-purple: #a855f7;
+      --accent-warning: #f59e0b;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg-dark); color: var(--text-main); padding: 20px; line-height: 1.5; }
+
+    .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--card-border); margin-bottom: 25px; }
+    .logo-container { display: flex; align-items: center; gap: 12px; }
+    .logo-icon { background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); width: 42px; height: 42px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; color: #fff; }
+    .logo-text h1 { font-size: 22px; letter-spacing: 1px; color: #fff; }
+    .logo-text span { font-size: 11px; text-transform: uppercase; color: var(--accent-cyan); letter-spacing: 1.5px; display: block; }
+
+    .nav-tabs { display: flex; gap: 10px; }
+    .tab-btn { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text-sub); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+    .tab-btn.active, .tab-btn:hover { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+    .card-header { font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent-cyan); margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 13px; color: var(--text-sub); margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; padding: 10px 14px; background: #0b1021; border: 1px solid var(--card-border); border-radius: 6px; color: #fff; font-size: 14px; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent-cyan); }
+
+    .btn { display: inline-block; width: 100%; padding: 12px; background: linear-gradient(135deg, var(--accent-blue), #1d4ed8); color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; text-align: center; transition: background 0.2s; }
+    .btn:hover { opacity: 0.9; }
+
+    /* Score Gauge / Metrics */
+    .metric-box { text-align: center; padding: 15px; background: #0b1021; border-radius: 8px; border: 1px solid var(--card-border); }
+    .metric-value { font-size: 24px; font-weight: bold; color: var(--accent-cyan); }
+    .metric-label { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+
+    /* Model Selection Cards */
+    .model-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
+    .model-card { background: #0b1021; border: 1px solid var(--card-border); padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; }
+    .model-card.selected { border-color: var(--accent-cyan); background: rgba(0, 210, 255, 0.05); }
+    .model-card h4 { font-size: 13px; margin-bottom: 4px; color: #fff; }
+    .model-card p { font-size: 11px; color: var(--text-sub); }
+
+    /* RBI KFS Box */
+    .kfs-box { background: rgba(16, 185, 129, 0.05); border: 1px dashed var(--accent-green); padding: 15px; border-radius: 8px; margin-top: 15px; font-size: 13px; }
+    .kfs-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .kfs-row:last-child { margin-bottom: 0; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 6px; font-weight: bold; }
+
+    /* Blockchain Receipts & Badges */
+    .blockchain-banner { background: rgba(168, 85, 247, 0.1); border: 1px solid var(--accent-purple); border-radius: 8px; padding: 12px; margin-top: 15px; font-size: 12px; color: #e9d5ff; }
+    .tx-hash { font-family: monospace; font-size: 11px; color: var(--accent-cyan); word-break: break-all; margin-top: 4px; background: #0b1021; padding: 6px; border-radius: 4px; border: 1px solid var(--card-border); }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; text-transform: uppercase; }
+    .badge-success { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); }
+    .badge-purple { background: rgba(168, 85, 247, 0.2); color: var(--accent-purple); }
+    .badge-warning { background: rgba(245, 158, 11, 0.2); color: var(--accent-warning); }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header Section -->
+  <header class="header">
+    <div class="logo-container">
+      <div class="logo-icon">C</div>
+      <div class="logo-text">
+        <h1>CIVICLEND</h1>
+        <span>Financial Inclusion • Ethical Lending</span>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchView('checkout')">User Portal & Checkout</button>
+      <button class="tab-btn" onclick="switchView('admin')">Lender Risk Engine</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: USER CHECKOUT & AA ONBOARDING -->
+  <div id="checkoutView">
+    <div class="grid-2">
+      <!-- AA Underwriting & Profile Input -->
+      <div class="card">
+        <div class="card-header">
+          <span>1. Account Aggregator (AA) AI Underwriting</span>
+          <span class="badge badge-success">RBI Compliant</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 15px;">
+          Bypasses credit bureaus. Evaluates real cashflow and alternative data in real-time.
+        </p>
+
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="userName" value="Sanjeev Kumar">
+        </div>
+        <div class="form-group">
+          <label>Monthly Average Income (via AA Bank Stream)</label>
+          <input type="number" id="userIncome" value="35000">
+        </div>
+        <div class="form-group">
+          <label>Existing Financial Liabilities (Monthly)</label>
+          <input type="number" id="userExpenses" value="12000">
+        </div>
+        <div class="form-group">
+          <label>Alternative Data Signals (Simulated)</label>
+          <select id="altDataSignal">
+            <option value="high">High Telco Recharge + Regular UPI Velocity (Low Risk)</option>
+            <option value="medium">Moderate Utility Payment History (Medium Risk)</option>
+            <option value="low">New Device ID + High Location Anomaly (High Risk)</option>
+          </select>
+        </div>
+
+        <button class="btn" onclick="runUnderwriting()">Run AI Underwriting</button>
+
+        <!-- Evaluation Results -->
+        <div id="underwritingResult" class="hidden" style="margin-top: 20px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="metric-box">
+              <div class="metric-value" id="approvedLimit">₹0</div>
+              <div class="metric-label">Approved Credit Limit</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-value" id="fraudScore">--</div>
+              <div class="metric-label">Fraud Risk Level</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BNPL Purchase & KFS Flow -->
+      <div class="card">
+        <div class="card-header">
+          <span>2. Select BNPL Model & Checkout</span>
+          <span class="badge badge-purple">XRP Ledger Escrow</span>
+        </div>
+
+        <div class="form-group">
+          <label>Transaction Amount (₹)</label>
+          <input type="number" id="txAmount" value="2500" oninput="updateKFS()">
+        </div>
+
+        <label style="font-size: 13px; color: var(--text-sub); margin-bottom: 6px; display: block;">Select Loan Structure:</label>
+        <div class="model-selector">
+          <div class="model-card selected" id="m1" onclick="selectModel(1)">
+            <h4>Model 1</h4>
+            <p>15-30 Days</p>
+            <p style="color: var(--accent-cyan); font-weight: bold;">0% Int | ₹0 Fee</p>
+          </div>
+          <div class="model-card" id="m2" onclick="selectModel(2)">
+            <h4>Model 2</h4>
+            <p>3-6 Months</p>
+            <p style="color: var(--accent-cyan); font-weight: bold;">0% Int | ₹99 Fee</p>
+          </div>
+          <div class="model-card" id="m3" onclick="selectModel(3)">
+            <h4>Model 3</h4>
+            <p>6-24 Months</p>
+            <p style="color: var(--accent-cyan); font-weight: bold;">18% p.a. | ₹199 Fee</p>
+          </div>
+        </div>
+
+        <!-- RBI Key Fact Statement (KFS) -->
+        <div class="kfs-box">
+          <div style="font-weight: bold; margin-bottom: 8px; color: var(--accent-green);">
+            Mandatory RBI Key Fact Statement (KFS)
+          </div>
+          <div class="kfs-row"><span>Principal Loan:</span><span id="kfsPrincipal">₹2,500</span></div>
+          <div class="kfs-row"><span>Platform / Upfront Fee:</span><span id="kfsFee">₹0</span></div>
+          <div class="kfs-row"><span>Interest Rate (APR):</span><span id="kfsInterest">0%</span></div>
+          <div class="kfs-row"><span>Late Penalty Fee:</span><span id="kfsPenalty">₹50 - ₹200</span></div>
+          <div class="kfs-row"><span>Total Amount Payable:</span><span id="kfsTotal" style="color: var(--accent-cyan);">₹2,500</span></div>
+        </div>
+
+        <button class="btn" style="margin-top: 15px; background: linear-gradient(135deg, var(--accent-green), #059669);" onclick="processUPI()">
+          Pay via Instant UPI & XRP Smart Contract
+        </button>
+
+        <!-- Blockchain Receipt Card -->
+        <div id="blockchainReceipt" class="blockchain-banner hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <strong>⚡ Smart Contract Executed (XRP Ledger)</strong>
+            <span class="badge badge-purple" style="background:#2e1065;">Verified</span>
+          </div>
+          <div>Settlement Finality: <strong>< 3 Seconds</strong> | Counterparty Risk: <strong>Minimal</strong></div>
+          <div class="tx-hash" id="txHashDisplay">Hash: 0x...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: LENDER RISK & PORTFOLIO ENGINE DASHBOARD -->
+  <div id="adminView" class="hidden">
+    <div class="grid-2">
+      <!-- Strategic Financial Metrics -->
+      <div class="card">
+        <div class="card-header">3-Year Unit Economics Projection</div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px;">
+          <div class="metric-box">
+            <div class="metric-value" style="font-size: 18px;">₹12.5 Cr</div>
+            <div class="metric-label">Year 1 Revenue</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-value" style="font-size: 18px;">₹2.6 Cr</div>
+            <div class="metric-label">Fixed OpEx Base</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-value" style="color: var(--accent-green); font-size: 18px;">₹9.9 Cr</div>
+            <div class="metric-label">Year 1 Net Profit</div>
+          </div>
+        </div>
+        <p style="font-size: 12px; color: var(--text-sub);">
+          Targeting 500M consumers in Tier-2/3 cities. Target NPA drop: 6.0% (Yr 1) to 5.0% (Yr 3) using AI early warning signals.
+        </p>
+      </div>
+
+      <!-- Blockchain & XRP Infrastructure Panel -->
+      <div class="card">
+        <div class="card-header">
+          <span>XRP Ledger & Smart Contract Infrastructure</span>
+          <span class="badge badge-purple">Active Ledger</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+          <div class="metric-box">
+            <div class="metric-value" style="color: var(--accent-purple); font-size: 18px;">3.1 Seconds</div>
+            <div class="metric-label">Avg Settlement Finality</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-value" style="color: var(--accent-cyan); font-size: 18px;">₹0.002</div>
+            <div class="metric-label">Ledger Tx Fee / Op</div>
+          </div>
+        </div>
+        <ul style="list-style: none; font-size: 13px; color: var(--text-sub);">
+          <li style="margin-bottom: 8px;">✓ <strong>Smart Contract Escrow:</strong> Automates merchant payouts upon checkout approval</li>
+          <li style="margin-bottom: 8px;">✓ <strong>Account Aggregator Sync:</strong> Direct cashflow-based risk validation</li>
+          <li style="margin-bottom: 8px;">✓ <strong>RBI Compliance Gateway:</strong> 100% data residency with FLDG cap enforcement</li>
+          <li style="margin-bottom: 8px;">✓ <strong>Alternate Data Engine:</strong> Behavioral biometric anomaly scoring</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let activeModel = 1;
+  let currentApprovedLimit = 0;
+
+  function switchView(view) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    if(view === 'checkout') {
+      document.getElementById('checkoutView').classList.remove('hidden');
+      document.getElementById('adminView').classList.add('hidden');
+      event.target.classList.add('active');
+    } else {
+      document.getElementById('checkoutView').classList.add('hidden');
+      document.getElementById('adminView').classList.remove('hidden');
+      event.target.classList.add('active');
+    }
+  }
+
+  function runUnderwriting() {
+    const income = parseFloat(document.getElementById('userIncome').value) || 0;
+    const expenses = parseFloat(document.getElementById('userExpenses').value) || 0;
+    const signal = document.getElementById('altDataSignal').value;
+
+    const netCashflow = income - expenses;
+    let limit = Math.max(1000, netCashflow * 0.4);
+    let riskText = "Low Risk";
+    let riskColor = "var(--accent-green)";
+
+    if (signal === 'medium') {
+      limit = limit * 0.7;
+      riskText = "Moderate";
+      riskColor = "var(--accent-warning)";
+    } else if (signal === 'low') {
+      limit = 0;
+      riskText = "High Fraud Risk";
+      riskColor = "#ef4444";
+    }
+
+    currentApprovedLimit = Math.round(limit);
+    document.getElementById('approvedLimit').innerText = "₹" + currentApprovedLimit.toLocaleString('en-IN');
+    
+    const fraudElem = document.getElementById('fraudScore');
+    fraudElem.innerText = riskText;
+    fraudElem.style.color = riskColor;
+
+    document.getElementById('underwritingResult').classList.remove('hidden');
+    updateKFS();
+  }
+
+  function selectModel(modelNum) {
+    activeModel = modelNum;
+    document.querySelectorAll('.model-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('m' + modelNum).classList.add('selected');
+    updateKFS();
+  }
+
+  function updateKFS() {
+    const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+    let fee = 0;
+    let interestRate = "0%";
+    let penalty = "₹50 - ₹200";
+    let total = amount;
+
+    if (activeModel === 1) {
+      fee = 0;
+      interestRate = "0%";
+      penalty = "₹50 - ₹200";
+      total = amount;
+    } else if (activeModel === 2) {
+      fee = 99;
+      interestRate = "0%";
+      penalty = "Min ₹450 or 3%";
+      total = amount + fee;
+    } else if (activeModel === 3) {
+      fee = 199;
+      interestRate = "18% p.a.";
+      penalty = "Min ₹450 or 3%";
+      const interestVal = amount * 0.18;
+      total = amount + fee + interestVal;
+    }
+
+    document.getElementById('kfsPrincipal').innerText = "₹" + amount.toLocaleString('en-IN');
+    document.getElementById('kfsFee').innerText = "₹" + fee;
+    document.getElementById('kfsInterest').innerText = interestRate;
+    document.getElementById('kfsPenalty').innerText = penalty;
+    document.getElementById('kfsTotal').innerText = "₹" + Math.round(total).toLocaleString('en-IN');
+  }
+
+  function generateXRPTransactionHash() {
+    const chars = '0123456789ABCDEF';
+    let hash = 'XRPL-';
+    for (let i = 0; i < 32; i++) {
+      hash += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return hash;
+  }
+
+  function processUPI() {
+    const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+    if (currentApprovedLimit === 0) {
+      alert("Please run AI Underwriting first to check credit eligibility.");
+      return;
+    }
+    if (amount > currentApprovedLimit) {
+      alert("Requested transaction amount exceeds your AA approved credit limit of ₹" + currentApprovedLimit);
+      return;
+    }
+
+    const txHash = generateXRPTransactionHash();
+    document.getElementById('txHashDisplay').innerText = "Hash: " + txHash;
+    document.getElementById('blockchainReceipt').classList.remove('hidden');
+
+    alert("✅ Transaction Approved!\n\nDisbursed ₹" + amount + " instantly via UPI Network.\nSmart Contract Executed on XRP Ledger.\nTransaction Hash: " + txHash);
+  }
+</script>
+</body>
+</html>
